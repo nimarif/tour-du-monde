@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Tour du Monde",
+    "slug": "tour-du-monde",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./icon.png",
+    "backgroundColor": "#07041a",
+    "android": {
+      "package": "com.nimarif.tourdumonde",
+      "adaptiveIcon": {
+        "foregroundImage": "./adaptive-icon.png",
+        "backgroundColor": "#07041a"
+      }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#07041a",
+          "image": "./splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Tour du Monde utilise le micro pour que tu puisses dire les noms des joueurs.",
+          "speechRecognitionPermission": "Tour du Monde utilise la reconnaissance vocale pour comprendre les noms des joueurs.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
+    ]
+  }
+}
