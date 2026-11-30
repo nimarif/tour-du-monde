@@ -18,6 +18,7 @@ const BACK_JS = `(function(){
   var s=g('sheet'); if(s&&!s.hidden){s.hidden=true;return;}
   if(g('game')&&!g('game').hidden){g('quit').click();return;}
   if(g('end')&&!g('end').hidden){g('menu').click();return;}
+  if(g('mend')&&!g('mend').hidden){g('m-menu').click();return;}
 })();true;`;
 
 export default function App() {
