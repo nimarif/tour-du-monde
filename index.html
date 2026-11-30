@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour du Monde Foot</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07041a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Saira:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE jeu console foot, menus de nuit électriques
+   IDEA les menus d'un jeu de foot sur console : fond violet électrique, reflets, cartes joueurs brillantes à collectionner
+   PICTURE les cartes joueurs (or ou nacre) avec avatar au maillot du club, écussons inventés, terrain aux lignes néon
+   COLOUR indigo profond, violet électrique, cyan pour l'action, magenta pour les accents, or et nacre pour les cartes
+   TYPE Teko (chiffres et titres façon console) + Saira
+   LAYOUT colonne mobile 520px : bandeau incliné, plateau, saisie en bas */
+:root{color-scheme:dark;--night:#07041a;--night2:#160b45;--panel:#1c1156;--panel2:#2d1a86;--chalk:#f4f2ff;--dim:#b9aef0;--line:rgba(170,150,255,.25);--cy:#1fe5ff;--cyD:#0b7fa6;--mg:#ff3d9a;--gold1:#fff0b8;--gold2:#e2a93c;--gold3:#9a6414;--yel:#ffd60a;--red:#ff3b5c;--pitch:#0b3a33;--pitch2:#093029;--neon:rgba(31,229,255,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{background:var(--night)}
+body{margin:0;color:var(--chalk);font:16px/1.45 Saira,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 70px),radial-gradient(60% 40% at 100% 0,rgba(255,61,154,.35),transparent 70%),radial-gradient(60% 45% at 0 100%,rgba(31,229,255,.22),transparent 70%),linear-gradient(170deg,var(--night2),var(--night) 70%);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;padding:14px max(14px,4vw) 20px;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.logo{font:600 clamp(36px,11vw,48px)/.8 Teko,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.logo span{background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+.troph{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.4);border:1px solid var(--line);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);padding:6px 16px 4px 14px;font:600 24px/1 Teko,sans-serif}
+.troph svg{width:22px;height:22px}
+.tiles{display:grid;gap:12px}
+.tile{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;padding:12px;cursor:pointer;background:linear-gradient(120deg,var(--panel2),var(--panel) 60%);clip-path:polygon(0 0,100% 0,100% 80%,93% 100%,0 100%);position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);pointer-events:none}
+.tile:active{transform:scale(.98)}
+.tile h2{margin:0;font:600 30px/.9 Teko,sans-serif;text-transform:uppercase}
+.tile p{margin:4px 0 8px;color:var(--dim);font-size:14px;line-height:1.35}
+.tag{display:inline-block;background:var(--cy);color:#041320;font:600 20px/1 Teko,sans-serif;padding:6px 18px 3px;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);text-transform:uppercase}
+.rec{float:right;font:600 18px/1.3 Teko,sans-serif;color:var(--gold1)}
+.art{height:112px;position:relative;background:linear-gradient(160deg,#120a3a,#07041a);overflow:hidden;clip-path:polygon(0 0,100% 0,100% 85%,88% 100%,0 100%)}
+.art .m{position:absolute;top:14px;width:50px}
+.art svg.cr{position:absolute;width:48px;top:30px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.art .pl{position:absolute;inset:10px;border:2px solid var(--neon);background:repeating-linear-gradient(180deg,var(--pitch) 0 12px,var(--pitch2) 12px 24px)}
+.art .pl::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--neon)}
+.art .pd{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);transform:translate(-50%,-50%)}
+.art .pd.o{background:transparent;border:2px solid rgba(255,255,255,.5);box-shadow:none}
+.note{font-size:13px;color:var(--dim);margin:16px 2px 0}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,2,16,.7);backdrop-filter:blur(4px)}
+.panel{width:min(520px,100%);max-height:82svh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel2),var(--night2));border-top:2px solid var(--cy);padding:16px max(16px,4vw) max(16px,env(safe-area-inset-bottom));animation:up .25s ease-out}
+.panel h3{margin:0 0 10px;font:600 34px/.9 Teko,sans-serif;text-transform:uppercase}
+.opts{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;padding:2px 2px 12px}
+.opt{border:2px solid transparent;background:rgba(0,0,0,.3);padding:8px 4px;cursor:pointer;display:grid;justify-items:center;gap:4px;font:600 13px/1.15 Saira,sans-serif;text-align:center;min-height:98px;clip-path:polygon(0 0,100% 0,100% 86%,86% 100%,0 100%)}
+.opt svg{width:42px;height:48px}
+.opt .fl{font-size:34px;line-height:48px}
+.opt[aria-pressed=true]{border-color:var(--cy);background:rgba(31,229,255,.14);box-shadow:inset 0 0 18px rgba(31,229,255,.35)}
+.big{width:100%;min-height:56px;border:0;background:linear-gradient(90deg,var(--cy),#7ef2ff);color:#041320;font:600 30px/1 Teko,sans-serif;text-transform:uppercase;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);cursor:pointer;margin-top:4px;padding-top:4px}
+.big:active{transform:scale(.98)}
+.big.alt{background:rgba(255,255,255,.1);color:var(--chalk)}
+.big.pink{background:linear-gradient(90deg,var(--mg),#ff7ac0);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.bug{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:stretch;overflow:hidden;background:#05031a;height:56px;clip-path:polygon(0 0,100% 0,98% 100%,0 100%);border-bottom:2px solid var(--cy)}
+.back{border:0;background:#0d0830;cursor:pointer;font-size:20px}
+.who{display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(90deg,var(--c1),color-mix(in srgb,var(--c1) 60%,#07041a));color:var(--c2)}
+.who svg{width:32px;height:36px;flex:none}
+.who .fl{font-size:28px}
+.who b{font:600 26px/1 Teko,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+.clk{background:var(--chalk);color:#07041a;display:grid;place-items:center;padding:3px 12px 0;font:600 34px/1 Teko,sans-serif;font-variant-numeric:tabular-nums;min-width:66px}
+.clk.late{background:var(--red);color:#fff}
+.sc{background:var(--cy);color:#041320;display:grid;place-items:center;padding:3px 16px 0 12px;font:600 38px/1 Teko,sans-serif;min-width:56px}
+.sub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 2px 0;font-size:14px;color:var(--dim)}
+.prog{height:4px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 10px var(--mg)}
+.stage{flex:1;margin:12px 0 8px}
+.empty{border:2px dashed var(--line);padding:34px 16px;text-align:center;color:var(--dim)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.fut{position:relative;aspect-ratio:3/4.35;clip-path:polygon(0 6%,22% 0,78% 0,100% 6%,100% 92%,50% 100%,0 92%);background:linear-gradient(155deg,var(--gold1) 0%,var(--gold2) 45%,#f5cf6e 62%,var(--gold3) 100%);color:#2a1a02;padding:9% 7% 11%;display:flex;flex-direction:column;align-items:center;text-align:center;animation:deal .45s cubic-bezier(.2,1.4,.4,1);overflow:hidden}
+.fut.ic{background:linear-gradient(155deg,#ffffff 0%,#e4e9ff 35%,#c9b8ff 60%,#9fe8ff 100%);color:#1b1446}
+.fut::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.18) 0 3px,transparent 3px 14px);mix-blend-mode:overlay;pointer-events:none}
+.fut.new::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.8) 45%,transparent 60%);animation:shine 1s .2s ease-out both}
+.fut .hd{display:flex;width:100%;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.fut .no{font:600 30px/.8 Teko,sans-serif;text-align:left}
+.fut .no small{display:block;font:600 15px/1 Teko,sans-serif}
+.fut .hd .fl{font-size:20px;line-height:1}
+.fut .av{width:60%;margin:-2% auto 2px;position:relative;z-index:1}
+.fut .av svg{display:block;width:100%}
+.fut b{display:block;flex:none;font:600 21px/1.15 Teko,sans-serif;text-transform:uppercase;border-top:1px solid rgba(42,26,2,.3);padding-top:5px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;z-index:1}
+.fut .ft{display:flex;justify-content:center;align-items:center;gap:5px;font:600 12px/1 Saira,sans-serif;margin-top:3px;position:relative;z-index:1;white-space:nowrap}
+.fut .ft svg{width:14px;height:16px}
+.fx-list{display:grid;gap:8px}
+.fix{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:linear-gradient(90deg,var(--panel2),var(--panel));padding:8px 14px 8px 10px;clip-path:polygon(0 0,100% 0,97% 100%,0 100%);animation:deal .4s cubic-bezier(.2,1.4,.4,1);border-left:3px solid var(--cy)}
+.fix svg{width:44px;height:50px}
+.fix b{display:block;font:600 25px/.95 Teko,sans-serif;text-transform:uppercase}
+.fix span{font-size:14px;color:var(--dim)}
+.fix em{font-style:normal;font:600 18px/1 Teko,sans-serif;background:var(--cy);color:#041320;padding:4px 8px 1px;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.pitch{position:relative;aspect-ratio:10/11;width:100%;margin:0 auto;border:2px solid var(--neon);background:radial-gradient(60% 40% at 50% 50%,rgba(31,229,255,.12),transparent 70%),repeating-linear-gradient(180deg,var(--pitch) 0 12.5%,var(--pitch2) 12.5% 25%);overflow:hidden;box-shadow:0 0 30px rgba(31,229,255,.2),inset 0 0 40px rgba(0,0,0,.5)}
+.pitch::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--neon)}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;border:2px solid var(--neon);border-radius:50%;transform:translate(-50%,-50%)}
+.box{position:absolute;left:24%;right:24%;height:14%;border:2px solid var(--neon)}
+.box.t{top:-2px;border-top:0}.box.b{bottom:-2px;border-bottom:0}
+.slot{position:absolute;transform:translate(-50%,-50%);width:24%;z-index:1;text-align:center}
+.slot .e{width:44px;height:56px;margin:0 auto;border:2px dashed rgba(31,229,255,.7);display:grid;place-items:center;font:600 18px/1 Teko,sans-serif;background:rgba(0,0,0,.3);clip-path:polygon(0 6%,50% 0,100% 6%,100% 92%,50% 100%,0 92%)}
+.slot .fut{aspect-ratio:auto;width:50px;height:64px;margin:0 auto;padding:5px 2px 6px}
+.slot .fut .av{width:84%;margin:0 auto}
+.slot .fut .mini{font:600 13px/1 Teko,sans-serif;position:relative;z-index:1}
+.slot small{display:block;margin-top:2px;font:600 12px/1.1 Saira,sans-serif;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{min-height:24px;margin:0 2px 6px;font-weight:700;font-size:15px}
+.msg.ok{color:var(--cy)}.msg.ko{color:var(--yel)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pick p{width:100%;margin:0;color:var(--dim);font-size:14px}
+.chip{min-height:44px;padding:0 18px;border:0;background:var(--chalk);color:#07041a;font-weight:700;cursor:pointer;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.dock{position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;padding:8px 0 max(6px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--night) 30%)}
+.dock input{min-height:58px;border:2px solid var(--line);background:#05031a;padding:0 16px;font-size:17px;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
+.dock input:focus{border-color:var(--cy)}
+.kick{width:58px;height:58px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#a6f6ff,var(--cy) 60%,var(--cyD));box-shadow:0 0 18px rgba(31,229,255,.6);cursor:pointer;display:grid;place-items:center}
+.kick:active{transform:scale(.94)}
+.kick svg{width:30px;height:30px}
+.stop{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;min-height:40px;align-self:center;font-size:14px}
+.fx{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;z-index:30}
+.goal{font:600 clamp(90px,30vw,160px)/1 Teko,sans-serif;text-transform:uppercase;background:linear-gradient(90deg,var(--cy),#fff,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,61,154,.7));animation:goal .9s ease-out forwards}
+.yc,.rc{width:70px;height:96px;border-radius:8px;background:var(--yel);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:yc .8s ease-out forwards}
+.rc{background:var(--red);animation-duration:1s}
+.end{text-align:center}
+.end .whistle{font:600 40px/1 Teko,sans-serif;text-transform:uppercase;margin:10px 0 2px}
+.end .ctx{color:var(--dim);margin:0}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+.stars svg{width:54px;height:54px}
+.stars svg:nth-child(2){transform:translateY(-10px);width:64px;height:64px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.board div{background:#05031a;padding:10px 4px 8px;clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,0 100%);border-top:2px solid var(--line)}
+.board b{display:block;font:600 46px/.9 Teko,sans-serif}
+.board span{font-size:13px;color:var(--dim)}
+.board .g b{color:var(--cy)}.board .y b{color:var(--yel)}.board .r b{color:var(--gold1)}
+.bench{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 14px;margin-bottom:14px;clip-path:polygon(0 0,100% 0,100% 94%,96% 100%,0 100%)}
+.bench h4{margin:0 0 6px;font:600 26px/1 Teko,sans-serif;text-transform:uppercase}
+.bench ul{margin:0;padding:0;list-style:none}
+.bench li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.bench li span:last-child{color:var(--dim);text-align:right}
+.acts{display:grid;gap:12px}
+.shake{animation:shake .3s}
+[hidden]{display:none!important}
+.lst{display:grid;gap:6px}
+.lr{display:grid;grid-template-columns:40px minmax(0,1fr) auto 34px;gap:10px;align-items:center;padding:8px 12px 8px 10px;background:linear-gradient(90deg,var(--panel2),var(--panel));clip-path:polygon(0 0,100% 0,98.5% 100%,0 100%);border-left:3px solid var(--line);animation:slide .35s ease-out}
+.lr.new{border-left-color:var(--cy);background:linear-gradient(90deg,rgba(31,229,255,.28),var(--panel) 70%)}
+.lr .fl{font-size:28px;line-height:1;text-align:center}
+.lr .cb svg{width:40px;height:46px;display:block}
+.lr b{display:block;font:600 24px/1 Teko,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+.lr span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .ps{font:600 17px/1 Teko,sans-serif;background:rgba(0,0,0,.4);color:var(--cy);padding:4px 7px 1px;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);text-align:center;min-width:42px}
+.lr .end{width:34px;height:39px}
+.lr .end svg{width:34px;height:39px;display:block}
+.lr .end.fl{font-size:26px;height:auto}
+.tok{position:relative;width:42px;height:42px;margin:0 auto;border-radius:50%;background:var(--c1);border:2px solid var(--c2);display:grid;place-items:center;font-size:22px;box-shadow:0 0 14px rgba(31,229,255,.45);animation:deal .4s cubic-bezier(.2,1.4,.4,1)}
+.tok i{position:absolute;right:-6px;top:-6px;font:600 15px/1 Teko,sans-serif;font-style:normal;background:var(--cy);color:#041320;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding-top:2px}
+.art .mr{position:absolute;left:8px;right:8px;height:24px;display:flex;align-items:center;gap:6px;padding:0 6px;background:linear-gradient(90deg,var(--panel2),var(--panel));border-left:3px solid var(--cy);font:600 15px/1 Teko,sans-serif;text-transform:uppercase}
+.art .mr em{font-style:normal;font-size:14px;flex:none;width:20px}
+.art .mr svg{width:16px;height:18px;margin-left:auto;flex:none}
+.lr{grid-template-columns:36px 34px minmax(0,1fr) auto 30px;gap:8px}
+.lr .mn{font:600 22px/1 Teko,sans-serif;color:var(--cy);padding-top:3px;font-variant-numeric:tabular-nums}
+.lr .end.fl{font-size:22px;color:var(--cy)}
+.slot .e.off{opacity:.3}
+.forms{display:flex;gap:8px;margin:0 0 10px}
+.fm{flex:1;min-height:44px;border:2px solid var(--line);background:rgba(0,0,0,.3);font:600 24px/1 Teko,sans-serif;cursor:pointer;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);padding-top:4px}
+.fm[aria-pressed=true]{border-color:var(--cy);background:var(--cy);color:#041320}
+.opts.wide{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.duo{display:flex;align-items:center;gap:4px}
+.duo svg{width:34px;height:40px}
+.duo em{font-style:normal;color:var(--cy);font-size:18px}
+.who svg+b+svg{margin-left:auto}
+.art .arr{position:absolute;left:50%;top:44px;transform:translateX(-50%);font:600 30px/1 Teko,sans-serif;color:var(--cy);text-shadow:0 0 10px var(--cy)}
+.var{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:rgba(4,2,16,.75);backdrop-filter:blur(4px)}
+.vpanel{width:min(420px,100%);background:linear-gradient(180deg,var(--panel2),var(--night2));padding:16px;clip-path:polygon(0 0,100% 0,100% 94%,94% 100%,0 100%);border-top:3px solid var(--mg);animation:up .25s ease-out}
+.vtop{display:flex;justify-content:space-between;align-items:center}
+.vbadge{font:600 30px/1 Teko,sans-serif;padding:4px 14px 0;border:2px solid var(--mg);color:#fff;box-shadow:0 0 16px rgba(255,61,154,.6),inset 0 0 12px rgba(255,61,154,.4);letter-spacing:.08em}
+.vx{width:44px;height:44px;border:0;background:rgba(0,0,0,.35);cursor:pointer;font-size:18px}
+.vpanel h3{margin:12px 0 2px;font:600 36px/.9 Teko,sans-serif;text-transform:uppercase}
+.vpanel p{margin:0 0 12px;color:var(--dim)}
+.vlist{display:grid;gap:8px;margin-bottom:10px}
+.vo{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:6px 12px;border:2px solid var(--line);background:rgba(0,0,0,.3);cursor:pointer;clip-path:polygon(0 0,100% 0,98% 100%,0 100%)}
+.vo .fl{font-size:26px}
+.vo b{display:block;font:600 22px/1 Teko,sans-serif;text-transform:uppercase;padding-top:3px}
+.vo small{color:var(--dim);font-size:13px}
+.vo[aria-pressed=true]{border-color:var(--cy);background:rgba(31,229,255,.15)}
+.big:disabled{opacity:.4;cursor:default}
+.splash{position:fixed;inset:0;z-index:40;background:#05031a;display:grid;place-items:center;cursor:pointer;transition:opacity .45s}
+.splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.splash .sgo{position:absolute;left:50%;bottom:max(36px,env(safe-area-inset-bottom));transform:translateX(-50%);font:600 30px/1 Teko,sans-serif;text-transform:uppercase;background:var(--cy);color:#041320;padding:10px 26px 6px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);white-space:nowrap;animation:pulse 1.4s ease-in-out infinite}
+.splash.out{opacity:0;pointer-events:none}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+@keyframes slide{from{transform:translateX(-16px);opacity:0}}
+
+.daily{position:relative;overflow:hidden;padding:16px;margin-bottom:14px;background:linear-gradient(125deg,var(--c1,#2d1a86) 0%,color-mix(in srgb,var(--c1,#2d1a86) 45%,#160b45) 55%,#160b45 100%);color:var(--c2,#fff);clip-path:polygon(0 0,100% 0,100% 88%,95% 100%,0 100%);border-top:3px solid var(--mg)}
+.daily::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 22px);pointer-events:none}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 20px/1 Teko,sans-serif;text-transform:uppercase;position:relative;z-index:1}
+.dh>span:first-child{background:var(--mg);color:#fff;padding:4px 10px 1px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.streak{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.45);color:#fff;padding:4px 12px 1px;font:600 24px/1 Teko,sans-serif;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
+.streak.off{opacity:.6}
+.db{display:flex;align-items:center;gap:12px;margin:12px 0;position:relative;z-index:1}
+.db svg{width:58px;height:66px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.db b{display:block;font:600 40px/.85 Teko,sans-serif;text-transform:uppercase;padding-top:4px}
+.db span{font-size:14px;opacity:.9}
+.daily .big{position:relative;z-index:1}
+.daily .done{font-weight:700;margin:0 0 8px;position:relative;z-index:1}
+.lives{display:flex;gap:6px;align-items:center}
+.lives i{width:14px;height:19px;border-radius:3px;border:2px dashed rgba(255,255,255,.4);transform:rotate(8deg)}
+.lives i.y{background:var(--yel);border:0}
+.lives i.r{background:var(--red);border:0}
+.story{margin:14px auto;width:min(300px,100%);aspect-ratio:9/14;padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 40px),radial-gradient(80% 50% at 100% 0,rgba(255,61,154,.55),transparent 70%),radial-gradient(80% 50% at 0 100%,rgba(31,229,255,.4),transparent 70%),linear-gradient(170deg,#2d1a86,#07041a);clip-path:polygon(0 0,100% 0,100% 95%,90% 100%,0 100%);border-top:3px solid var(--cy)}
+.story .lg{font:600 34px/.8 Teko,sans-serif;text-transform:uppercase}
+.story .lg span{color:var(--cy)}
+.story .tg{font:600 20px/1 Teko,sans-serif;text-transform:uppercase;background:var(--mg);padding:5px 8px 2px;margin-top:10px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+.story .num{font:600 clamp(90px,28vw,130px)/.8 Teko,sans-serif;background:linear-gradient(180deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.story .num small{display:block;font:600 22px/1 Teko,sans-serif;text-transform:uppercase;color:var(--chalk);-webkit-text-fill-color:var(--chalk)}
+.story .flags{font-size:22px;line-height:1.25;word-break:break-all;min-height:28px}
+.story .ft{display:flex;justify-content:space-between;font:600 20px/1 Teko,sans-serif;text-transform:uppercase}
+.copied{min-height:22px;color:var(--cy);font-weight:700;margin:6px 0 10px}
+textarea.fb{width:100%;min-height:110px;background:#05031a;border:1px solid var(--line);padding:10px;font:15px/1.4 Saira,sans-serif;margin-bottom:10px;color:var(--chalk)}
+@keyframes deal{from{transform:translateY(-14px) scale(.7) rotate(-6deg);opacity:0}}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes goal{0%{transform:scale(.3) skewX(-10deg);opacity:0}25%{transform:scale(1.08) skewX(-8deg);opacity:1}70%{opacity:1}100%{transform:scale(1.25) skewX(-8deg);opacity:0}}
+@keyframes yc{0%{transform:translateY(40px) rotate(0);opacity:0}30%{transform:translateY(0) rotate(12deg);opacity:1}75%{opacity:1}100%{opacity:0;transform:rotate(12deg) scale(.9)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="home">
+    <div class="top">
+      <div class="logo">Tour du<br><span>Monde</span></div>
+      <div class="troph" title="Total de tes records"><svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4 5 5 0 0 1-3 2.6V17h3v3H8v-3h3v-2.4A5 5 0 0 1 8 12a4 4 0 0 1-4-4V6h3z" fill="#ffd36b"/><path d="M7 6H5.5v2A2.5 2.5 0 0 0 7.2 10.4zM17 6h1.5v2a2.5 2.5 0 0 1-1.7 2.4z" fill="#d29a2c"/></svg><span id="troph">0</span></div>
+    </div>
+    <div class="daily" id="daily"></div>
+    <div class="tiles">
+      <button class="tile" data-mode="nat">
+        <div class="art" aria-hidden="true" id="art-nat"></div>
+        <div><span class="rec" id="r-nat"></span><h2>Classique</h2><p>Un club. Cite ses joueurs, une nationalité chacun.</p><span class="tag">Jouer</span></div>
+      </button>
+      <button class="tile" data-mode="club">
+        <div class="art" aria-hidden="true" id="art-club"></div>
+        <div><span class="rec" id="r-club"></span><h2>Tour des clubs</h2><p>Un pays. Cite ses joueurs, un club différent chacun.</p><span class="tag">Jouer</span></div>
+      </button>
+      <button class="tile" data-mode="pos">
+        <div class="art" aria-hidden="true"><div class="pl"></div><i class="pd" style="left:50%;top:22%"></i><i class="pd" style="left:24%;top:30%"></i><i class="pd" style="left:76%;top:30%"></i><i class="pd" style="left:36%;top:52%"></i><i class="pd" style="left:64%;top:52%"></i><i class="pd o" style="left:50%;top:42%"></i><i class="pd" style="left:26%;top:72%"></i><i class="pd o" style="left:74%;top:72%"></i><i class="pd" style="left:50%;top:84%"></i></div>
+        <div><span class="rec" id="r-pos"></span><h2>Compose le onze</h2><p>Un club, une formation. Remplis les 11 postes.</p><span class="tag">Jouer</span></div>
+      </button>
+      <button class="tile" data-mode="merc">
+        <div class="art" aria-hidden="true" id="art-merc"></div>
+        <div><span class="rec" id="r-merc"></span><h2>Mercato</h2><p>Deux clubs. Cite les joueurs passés par les deux.</p><span class="tag">Jouer</span></div>
+      </button>
+    </div>
+    <p class="note" id="base-note"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="bug" id="bug">
+      <button class="back" id="quit" aria-label="Quitter le match">✕</button>
+      <div class="who" id="who"></div>
+      <div class="clk" id="clock">0'</div>
+      <div class="sc" id="pts">0</div>
+    </div>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="sub"><span id="rule"></span><span class="lives" id="cards" aria-label="Cartons"></span></div>
+    <div class="stage" id="stage"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="pick" id="pick" hidden></div>
+    <form class="dock" id="f" autocomplete="off">
+      <input id="q" placeholder="Nom du joueur…" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Nom du joueur">
+      <button class="kick" aria-label="Valider"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z" fill="#04210f"/><path d="M12 2v5.2M15.4 9.7l4.9-1.6M14.1 13.7l3 4.2M9.9 13.7l-3 4.2M8.6 9.7L3.7 8.1" stroke="#04210f" stroke-width="1.4"/></svg></button>
+    </form>
+    <button class="stop" id="stop">Siffler la fin du match</button>
+  </section>
+
+  <section id="end" class="end" hidden>
+    <p class="whistle">Coup de sifflet final</p>
+    <p class="ctx" id="e-ctx"></p>
+    <div class="stars" id="stars"></div>
+    <div class="board"><div class="g"><b id="e-g">0</b><span id="e-gl">Buts</span></div><div class="y"><b id="e-y">0</b><span>Cartons</span></div><div class="r"><b id="e-r">0</b><span>Record</span></div></div>
+    <p class="ctx" id="e-best"></p>
+    <div class="story" id="story"></div>
+    <button class="big pink" id="share">Copier mon résultat</button>
+    <p class="copied" id="copied" aria-live="polite"></p>
+    <textarea class="fb" id="fb" readonly hidden aria-label="Résultat à copier"></textarea>
+    <div class="bench" id="bench"><h4>Restés sur le banc</h4><ul id="e-miss"></ul></div>
+    <div class="acts"><button class="big alt" id="again">Rejouer</button><button class="big alt" id="menu">Menu</button></div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-labelledby="sh-t">
+    <h3 id="sh-t">Choisis ton club</h3>
+    <div class="forms" id="forms" hidden></div>
+    <div class="opts" id="opts"></div>
+    <button class="big" id="kickoff">Coup d'envoi</button>
+  </div>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="var" id="var" hidden>
+  <div class="vpanel" role="dialog" aria-labelledby="v-h">
+    <div class="vtop"><span class="vbadge">VAR</span><button class="vx" id="v-x" aria-label="Annuler">✕</button></div>
+    <h3 id="v-h">Vérification VAR</h3>
+    <p id="v-txt"></p>
+    <div id="v-opts" class="vlist"></div>
+    <button class="big" id="v-ok" disabled>Confirmer</button>
+  </div>
+</div>
+<div class="splash" id="splash" role="button" tabindex="0" aria-label="Entrer dans le jeu">
+  <img src="splash.jpg" alt="Tour du Monde, le jeu de culture footballistique">
+  <div class="sgo">Appuie pour jouer</div>
+</div>
+
+<script>
+{
+const RAW=`Karim Benzema|FRA|BU|OL,RMA
+Cristiano Ronaldo|POR|AG/BU|MU,RMA,JUV|cr7,cristiano
+Luka Modrić|CRO|MC|TOT,RMA,MIL
+Toni Kroos|GER|MC|BAY,RMA
+Sergio Ramos|ESP|DC|RMA,PSG
+Marcelo|BRA|DG|RMA
+Iker Casillas|ESP|G|RMA
+Thibaut Courtois|BEL|G|CHE,ATM,RMA
+Zinédine Zidane|FRA|MOC|JUV,RMA|zizou
+Raphaël Varane|FRA|DC|RMA,MU
+Gareth Bale|WAL|AD|TOT,RMA
+Kylian Mbappé|FRA|BU/AG|ASM,PSG,RMA
+Vinícius Júnior|BRA|AG|RMA|vinicius,vini,vinicius junior
+Rodrygo|BRA|AD|RMA
+Jude Bellingham|ENG|MC/MOC|BVB,RMA
+Federico Valverde|URU|MC|RMA|fede valverde
+Aurélien Tchouaméni|FRA|MDC|ASM,RMA
+Eduardo Camavinga|FRA|MC|RMA
+Casemiro|BRA|MDC|RMA,MU
+Dani Carvajal|ESP|DD|RMA
+Antonio Rüdiger|GER|DC|ROM,CHE,RMA
+David Alaba|AUT|DC/DG|BAY,RMA
+Éder Militão|BRA|DC|RMA
+Ferland Mendy|FRA|DG|OL,RMA
+Luís Figo|POR|AD|BAR,RMA,INT
+David Beckham|ENG|AD/MC|MU,RMA,MIL,PSG
+Raúl González|ESP|BU|RMA|raul
+Roberto Carlos|BRA|DG|INT,RMA
+Fernando Hierro|ESP|DC|RMA
+Claude Makélélé|FRA|MDC|RMA,CHE,PSG
+Kaká|BRA|MOC|MIL,RMA
+Mesut Özil|GER|MOC|RMA,ARS
+Ángel Di María|ARG|AD|RMA,MU,PSG,JUV
+Gonzalo Higuaín|ARG|BU|RMA,NAP,JUV,MIL,CHE
+Xabi Alonso|ESP|MC|LIV,RMA,BAY
+Pepe|POR|DC|RMA
+Keylor Navas|CRC|G|RMA,PSG
+James Rodríguez|COL|MOC|ASM,RMA,BAY|james
+Arda Güler|TUR|MOC|RMA
+Brahim Díaz|MAR|MOC|MCI,RMA,MIL|brahim
+Achraf Hakimi|MAR|DD|RMA,BVB,INT,PSG|hakimi
+Martin Ødegaard|NOR|MOC|RMA,ARS|odegaard
+Michael Owen|ENG|BU|LIV,RMA,MU
+Ruud van Nistelrooy|NED|BU|MU,RMA
+Arjen Robben|NED|AD|CHE,RMA,BAY
+Wesley Sneijder|NED|MOC|RMA,INT
+Ronaldo Nazário|BRA|BU|BAR,INT,RMA,MIL|ronaldo,r9
+Fabio Cannavaro|ITA|DC|NAP,INT,JUV,RMA
+Clarence Seedorf|NED|MC|RMA,INT,MIL
+Steve McManaman|ENG|AD|LIV,RMA,MCI
+Nicolas Anelka|FRA|BU|PSG,ARS,RMA,LIV,MCI,CHE,JUV
+Lassana Diarra|FRA|MDC|CHE,ARS,RMA,OM,PSG|lass
+Christian Karembeu|FRA|MDC|RMA
+Mahamadou Diarra|MLI|MDC|OL,RMA
+Hugo Sánchez|MEX|BU|ATM,RMA
+Emmanuel Adebayor|TOG|BU|ASM,ARS,MCI,RMA,TOT
+Endrick|BRA|BU|RMA
+Trent Alexander-Arnold|ENG|DD|LIV,RMA|trent,alexander arnold
+Dean Huijsen|ESP|DC|JUV,ROM,RMA
+Franco Mastantuono|ARG|AD|RMA
+Kepa Arrizabalaga|ESP|G|CHE,RMA,ARS|kepa
+Eden Hazard|BEL|AG|LOSC,CHE,RMA
+Marco Asensio|ESP|AD|RMA,PSG
+Isco|ESP|MOC|RMA
+Sami Khedira|GER|MC|RMA,JUV
+Fábio Coentrão|POR|DG|RMA,ASM
+Davor Šuker|CRO|BU|RMA,ARS
+Samuel Eto'o|CMR|BU|RMA,BAR,INT,CHE|eto o,etoo
+Robinho|BRA|AG|RMA,MCI,MIL
+Álvaro Arbeloa|ESP|DD|LIV,RMA
+Klaas-Jan Huntelaar|NED|BU|RMA,MIL
+Rafael van der Vaart|NED|MOC|RMA,TOT
+Jonathan Woodgate|ENG|DC|RMA,TOT
+Nuri Şahin|TUR|MC|BVB,RMA,LIV|sahin
+Lionel Messi|ARG|AD/BU|BAR,PSG|leo messi
+Xavi Hernández|ESP|MC|BAR|xavi
+Andrés Iniesta|ESP|MC|BAR
+Sergio Busquets|ESP|MDC|BAR
+Carles Puyol|ESP|DC|BAR
+Gerard Piqué|ESP|DC|MU,BAR
+Jordi Alba|ESP|DG|BAR
+Dani Alves|BRA|DD|BAR,JUV,PSG
+Neymar|BRA|AG|BAR,PSG|neymar jr
+Luis Suárez|URU|BU|LIV,BAR,ATM
+Ronaldinho|BRA|AG/MOC|PSG,BAR,MIL
+Thierry Henry|FRA|BU|ASM,JUV,ARS,BAR|titi
+Rivaldo|BRA|MOC|BAR,MIL
+Patrick Kluivert|NED|BU|MIL,BAR
+Romário|BRA|BU|BAR
+Hristo Stoichkov|BUL|BU|BAR
+Johan Cruyff|NED|BU|BAR
+Diego Maradona|ARG|MOC|BAR,NAP
+Michael Laudrup|DEN|MOC|JUV,BAR,RMA
+Ronald Koeman|NED|DC|BAR
+Pep Guardiola|ESP|MDC|BAR,ROM
+Víctor Valdés|ESP|G|BAR,MU
+Marc-André ter Stegen|GER|G|BAR|ter stegen
+Frenkie de Jong|NED|MC|BAR
+Pedri|ESP|MC|BAR
+Gavi|ESP|MC|BAR
+Lamine Yamal|ESP|AD|BAR
+Robert Lewandowski|POL|BU|BVB,BAY,BAR
+Raphinha|BRA|AG|BAR
+Ousmane Dembélé|FRA|AD|BVB,BAR,PSG
+Antoine Griezmann|FRA|BU|ATM,BAR
+Jules Koundé|FRA|DD|BAR
+Ronald Araújo|URU|DC|BAR
+Pau Cubarsí|ESP|DC|BAR
+Alejandro Balde|ESP|DG|BAR
+Philippe Coutinho|BRA|MOC|INT,LIV,BAR,BAY
+Ivan Rakitić|CRO|MC|BAR
+Yaya Touré|CIV|MDC|ASM,BAR,MCI
+Éric Abidal|FRA|DG|ASM,LOSC,OL,BAR
+Lilian Thuram|FRA|DC|ASM,JUV,BAR
+Javier Mascherano|ARG|MDC|LIV,BAR
+Zlatan Ibrahimović|SWE|BU|JUV,INT,BAR,MIL,PSG,MU|zlatan,ibra
+David Villa|ESP|BU|BAR,ATM
+Cesc Fàbregas|ESP|MC|ARS,BAR,CHE,ASM|cesc
+Alexis Sánchez|CHI|AG|BAR,ARS,MU,INT,OM|alexis
+Ludovic Giuly|FRA|AD|ASM,BAR,ROM,PSG
+Deco|POR|MOC|BAR,CHE
+Edgar Davids|NED|MC|MIL,JUV,BAR,INT,TOT
+Marc Overmars|NED|AG|ARS,BAR
+Emmanuel Petit|FRA|MC|ASM,ARS,BAR,CHE
+Gary Lineker|ENG|BU|BAR,TOT
+Ansu Fati|ESP|AG|BAR,ASM
+İlkay Gündoğan|GER|MC|BVB,MCI,BAR|gundogan
+Clément Lenglet|FRA|DC|BAR,TOT,ATM
+Samuel Umtiti|FRA|DC|OL,BAR
+Miralem Pjanić|BIH|MC|OL,ROM,JUV,BAR
+Arturo Vidal|CHI|MC|JUV,BAY,BAR,INT
+Seydou Keita|MLI|MC|OL,BAR,ROM
+Wojciech Szczęsny|POL|G|ARS,ROM,JUV,BAR|szczesny
+Andreas Christensen|DEN|DC|CHE,BAR
+Pierre-Emerick Aubameyang|GAB|BU|ASM,LOSC,BVB,ARS,BAR,CHE,OM|auba
+Memphis Depay|NED|BU|MU,OL,BAR,ATM|memphis
+Ferran Torres|ESP|AG|MCI,BAR
+Dani Olmo|ESP|MOC|BAR
+Yerry Mina|COL|DC|BAR
+Gianluca Zambrotta|ITA|DD|JUV,BAR,MIL
+Rafael Márquez|MEX|DC|ASM,BAR
+Juliano Belletti|BRA|DD|BAR,CHE
+Sylvinho|BRA|DG|ARS,BAR,MCI
+Thiago Alcântara|ESP|MC|BAR,BAY,LIV|thiago
+Thiago Silva|BRA|DC|MIL,PSG,CHE
+Marquinhos|BRA|DC|ROM,PSG
+Marco Verratti|ITA|MC|PSG
+Edinson Cavani|URU|BU|NAP,PSG,MU
+Gianluigi Donnarumma|ITA|G|MIL,PSG,MCI
+Nuno Mendes|POR|DG|PSG
+Vitinha|POR|MC|PSG
+João Neves|POR|MC|PSG
+Khvicha Kvaratskhelia|GEO|AG|NAP,PSG|kvara
+Désiré Doué|FRA|AD|PSG
+Bradley Barcola|FRA|AG|OL,PSG
+Fabián Ruiz|ESP|MC|NAP,PSG
+Willian Pacho|ECU|DC|PSG
+Gonçalo Ramos|POR|BU|PSG
+Lee Kang-in|KOR|MOC|PSG|kang in lee
+Warren Zaïre-Emery|FRA|MC|PSG|zaire emery
+Presnel Kimpembe|FRA|DC|PSG
+Pauleta|POR|BU|PSG
+George Weah|LBR|BU|ASM,PSG,MIL,CHE,MCI
+Raí|BRA|MOC|PSG
+Jay-Jay Okocha|NGA|MOC|PSG
+Javier Pastore|ARG|MOC|PSG,ROM
+Ezequiel Lavezzi|ARG|AG|NAP,PSG
+Blaise Matuidi|FRA|MC|PSG,JUV
+Thiago Motta|ITA|MDC|BAR,INT,PSG
+David Luiz|BRA|DC|CHE,PSG,ARS
+Lucas Moura|BRA|AD|PSG,TOT
+Gianluigi Buffon|ITA|G|JUV,PSG|gigi
+Mauro Icardi|ARG|BU|INT,PSG
+Leandro Paredes|ARG|MC|ROM,PSG,JUV
+Juan Bernat|ESP|DG|BAY,PSG
+Kevin Trapp|GER|G|PSG
+Mamadou Sakho|FRA|DC|PSG,LIV
+Maxwell|BRA|DG|INT,BAR,PSG
+Youri Djorkaeff|FRA|MOC|ASM,PSG,INT
+David Ginola|FRA|AG|PSG,TOT
+Gabriel Heinze|ARG|DG|PSG,MU,RMA,OM,ROM
+Manuel Ugarte|URU|MDC|PSG,MU
+Randal Kolo Muani|FRA|BU|PSG,JUV,TOT
+Danilo Pereira|POR|MDC|PSG
+Hugo Ekitike|FRA|BU|PSG,LIV
+Lucas Hernandez|FRA|DG|ATM,BAY,PSG
+Milan Škriniar|SVK|DC|INT,PSG
+Jean-Pierre Papin|FRA|BU|OM,MIL,BAY|jpp
+Didier Drogba|CIV|BU|OM,CHE
+Chris Waddle|ENG|AD|TOT,OM
+Abedi Pelé|GHA|MOC|OM
+Rudi Völler|GER|BU|ROM,OM
+Marcel Desailly|FRA|DC|OM,MIL,CHE
+Didier Deschamps|FRA|MDC|OM,JUV,CHE
+Basile Boli|FRA|DC|OM
+Fabien Barthez|FRA|G|OM,ASM,MU
+Steve Mandanda|FRA|G|OM
+Franck Ribéry|FRA|AG|OM,BAY
+Samir Nasri|FRA|MOC|OM,ARS,MCI
+Mathieu Valbuena|FRA|MOC|OM,OL
+Dimitri Payet|FRA|MOC|LOSC,OM
+André-Pierre Gignac|FRA|BU|OM|gignac,apg
+Florian Thauvin|FRA|AD|OM
+Mamadou Niang|SEN|BU|OM
+Djibril Cissé|FRA|BU|LIV,OM
+Fabrizio Ravanelli|ITA|BU|JUV,OM
+Enzo Francescoli|URU|MOC|OM
+Alen Bokšić|CRO|BU|OM,JUV
+Laurent Blanc|FRA|DC|BAR,OM,INT,MU,NAP
+Mason Greenwood|ENG|AD|MU,OM
+Pierre-Emile Højbjerg|DEN|MC|BAY,TOT,OM|hojbjerg
+Adrien Rabiot|FRA|MC|PSG,JUV,OM,MIL
+Arkadiusz Milik|POL|BU|NAP,OM,JUV
+Mattéo Guendouzi|FRA|MC|ARS,OM
+William Saliba|FRA|DC|ARS,OM
+Boubacar Kamara|FRA|MDC|OM
+Leonardo Balerdi|ARG|DC|BVB,OM
+Geoffrey Kondogbia|CAF|MDC|ASM,INT,OM
+Hatem Ben Arfa|FRA|AG|OL,OM,PSG
+César Azpilicueta|ESP|DD|OM,CHE,ATM|azpi
+Michy Batshuayi|BEL|BU|OM,CHE
+Amine Harit|MAR|MOC|OM
+Jordan Ayew|GHA|AG|OM
+André Ayew|GHA|AG|OM
+Kevin Strootman|NED|MC|ROM,OM
+Patrice Evra|FRA|DG|ASM,MU,JUV,OM
+Cengiz Ünder|TUR|AD|ROM,OM|cengiz
+Wayne Rooney|ENG|BU|MU
+Ryan Giggs|WAL|AG|MU
+Paul Scholes|ENG|MC|MU
+Eric Cantona|FRA|BU|OM,MU
+Roy Keane|IRL|MDC|MU
+Peter Schmeichel|DEN|G|MU,MCI
+Edwin van der Sar|NED|G|JUV,MU
+Rio Ferdinand|ENG|DC|MU
+Nemanja Vidić|SRB|DC|MU
+Gary Neville|ENG|DD|MU
+Park Ji-sung|KOR|AD|MU|ji sung park
+Dimitar Berbatov|BUL|BU|TOT,MU
+Carlos Tevez|ARG|BU|MU,MCI,JUV
+Shinji Kagawa|JPN|MOC|BVB,MU
+Robin van Persie|NED|BU|ARS,MU|rvp
+Bruno Fernandes|POR|MOC|MU
+Marcus Rashford|ENG|AG|MU,BAR
+Paul Pogba|FRA|MC|MU,JUV,ASM
+David de Gea|ESP|G|ATM,MU
+Juan Mata|ESP|MOC|CHE,MU
+Romelu Lukaku|BEL|BU|CHE,MU,INT,ROM,NAP
+Anthony Martial|FRA|BU|ASM,MU
+Lisandro Martínez|ARG|DC|MU
+Harry Maguire|ENG|DC|MU
+Luke Shaw|ENG|DG|MU
+Diogo Dalot|POR|DD|MU
+Alejandro Garnacho|ARG|AG|MU,CHE
+Kobbie Mainoo|ENG|MC|MU
+Rasmus Højlund|DEN|BU|MU,NAP|hojlund
+Antony|BRA|AD|MU
+André Onana|CMR|G|INT,MU
+Noussair Mazraoui|MAR|DD|BAY,MU
+Matthijs de Ligt|NED|DC|JUV,BAY,MU
+Bryan Mbeumo|CMR|AD|MU
+Matheus Cunha|BRA|BU|ATM,MU
+Benjamin Šeško|SVN|BU|MU|sesko
+Ole Gunnar Solskjær|NOR|BU|MU|solskjaer
+Dwight Yorke|TRI|BU|MU
+Andy Cole|ENG|BU|MU
+Teddy Sheringham|ENG|BU|TOT,MU
+Jaap Stam|NED|DC|MU,MIL
+Mikaël Silvestre|FRA|DC|INT,MU,ARS
+Louis Saha|FRA|BU|MU,TOT
+Owen Hargreaves|ENG|MDC|BAY,MU,MCI
+Michael Carrick|ENG|MC|TOT,MU
+Javier Hernández|MEX|BU|MU,RMA|chicharito
+Nani|POR|AG|MU
+Antonio Valencia|ECU|AD|MU
+Diego Forlán|URU|BU|MU,ATM,INT
+Juan Sebastián Verón|ARG|MC|MU,CHE,INT
+Radamel Falcao|COL|BU|ATM,ASM,MU,CHE
+Bastian Schweinsteiger|GER|MC|BAY,MU
+Henrikh Mkhitaryan|ARM|MOC|BVB,MU,ARS,ROM,INT|micki
+Christian Eriksen|DEN|MOC|TOT,INT,MU
+Jadon Sancho|ENG|AG|BVB,MU,CHE
+Amad Diallo|CIV|AD|MU|amad
+Mason Mount|ENG|MOC|CHE,MU
+Fred|BRA|MC|MU
+Scott McTominay|SCO|MC|MU,NAP
+Victor Lindelöf|SWE|DC|MU
+Leny Yoro|FRA|DC|LOSC,MU
+Denis Irwin|IRL|DG|MU
+Sergio Agüero|ARG|BU|ATM,MCI,BAR|kun
+Kevin De Bruyne|BEL|MOC|CHE,MCI,NAP|kdb
+David Silva|ESP|MOC|MCI
+Vincent Kompany|BEL|DC|MCI
+Erling Haaland|NOR|BU|BVB,MCI
+Phil Foden|ENG|MOC|MCI
+Rodri|ESP|MDC|ATM,MCI
+Bernardo Silva|POR|AD|ASM,MCI
+Raheem Sterling|ENG|AG|LIV,MCI,CHE,ARS
+Riyad Mahrez|ALG|AD|MCI
+Ederson|BRA|G|MCI
+Joe Hart|ENG|G|MCI
+Pablo Zabaleta|ARG|DD|MCI
+Fernandinho|BRA|MDC|MCI
+Leroy Sané|GER|AG|MCI,BAY
+Gabriel Jesus|BRA|BU|MCI,ARS
+Kyle Walker|ENG|DD|TOT,MCI,MIL
+John Stones|ENG|DC|MCI
+Rúben Dias|POR|DC|MCI
+Joško Gvardiol|CRO|DC|MCI
+Jack Grealish|ENG|AG|MCI
+Julián Álvarez|ARG|BU|MCI,ATM
+Jérémy Doku|BEL|AG|MCI
+Omar Marmoush|EGY|BU|MCI
+Rayan Cherki|FRA|MOC|OL,MCI
+Tijjani Reijnders|NED|MC|MIL,MCI
+Nathan Aké|NED|DC|CHE,MCI
+Aymeric Laporte|ESP|DC|MCI
+Benjamin Mendy|FRA|DG|OM,ASM,MCI
+Edin Džeko|BIH|BU|MCI,ROM,INT|dzeko
+Mario Balotelli|ITA|BU|INT,MCI,MIL,LIV,OM
+Gaël Clichy|FRA|DG|ARS,MCI
+Kolo Touré|CIV|DC|ARS,MCI,LIV
+Bacary Sagna|FRA|DD|ARS,MCI
+Eliaquim Mangala|FRA|DC|MCI
+Nicolás Otamendi|ARG|DC|MCI
+João Cancelo|POR|DD|INT,JUV,MCI,BAY,BAR
+Shaun Wright-Phillips|ENG|AD|MCI,CHE
+Georgi Kinkladze|GEO|MOC|MCI
+Savinho|BRA|AD|MCI
+Mateo Kovačić|CRO|MC|INT,RMA,CHE,MCI
+Matheus Nunes|POR|MC|MCI
+Rico Lewis|ENG|DD|MCI
+Abdukodir Khusanov|UZB|DC|MCI
+Claudio Bravo|CHI|G|BAR,MCI
+Steven Gerrard|ENG|MC|LIV
+Mohamed Salah|EGY|AD|CHE,ROM,LIV|momo
+Virgil van Dijk|NED|DC|LIV|vvd
+Sadio Mané|SEN|AG|LIV,BAY
+Roberto Firmino|BRA|BU|LIV
+Alisson Becker|BRA|G|ROM,LIV|alisson
+Jamie Carragher|ENG|DC|LIV
+Kenny Dalglish|SCO|BU|LIV
+Ian Rush|WAL|BU|LIV,JUV
+Robbie Fowler|ENG|BU|LIV,MCI
+Fernando Torres|ESP|BU|ATM,LIV,CHE,MIL
+Dirk Kuyt|NED|AD|LIV
+Sami Hyypiä|FIN|DC|LIV
+Jerzy Dudek|POL|G|LIV,RMA
+Pepe Reina|ESP|G|BAR,LIV,BAY,NAP,MIL
+Milan Baroš|CZE|BU|LIV
+John Barnes|ENG|AG|LIV
+Andrew Robertson|SCO|DG|LIV|robbo
+Jordan Henderson|ENG|MC|LIV
+Fabinho|BRA|MDC|ASM,LIV
+Georginio Wijnaldum|NED|MC|LIV,PSG,ROM|gini
+Naby Keïta|GUI|MC|LIV
+Joël Matip|CMR|DC|LIV
+Ibrahima Konaté|FRA|DC|LIV
+Luis Díaz|COL|AG|LIV,BAY
+Darwin Núñez|URU|BU|LIV|darwin
+Cody Gakpo|NED|AG|LIV
+Diogo Jota|POR|AG|LIV
+Alexis Mac Allister|ARG|MC|LIV
+Dominik Szoboszlai|HUN|MOC|LIV
+Ryan Gravenberch|NED|MDC|BAY,LIV
+Florian Wirtz|GER|MOC|LIV
+Alexander Isak|SWE|BU|BVB,LIV
+Milos Kerkez|HUN|DG|LIV
+Takumi Minamino|JPN|AD|LIV,ASM
+Wataru Endo|JPN|MDC|LIV
+Emre Can|GER|MC|BAY,LIV,JUV,BVB
+Daniel Sturridge|ENG|BU|MCI,CHE,LIV
+Lucas Leiva|BRA|MDC|LIV
+Glen Johnson|ENG|DD|CHE,LIV
+Martin Škrtel|SVK|DC|LIV
+Daniel Agger|DEN|DC|LIV
+Xherdan Shaqiri|SUI|AD|BAY,INT,LIV
+Dietmar Hamann|GER|MDC|BAY,LIV,MCI|didi hamann
+Vladimír Šmicer|CZE|MOC|LIV
+Patrik Berger|CZE|MOC|BVB,LIV
+El Hadji Diouf|SEN|BU|LIV
+Emile Heskey|ENG|BU|LIV
+Luis García|ESP|AG|BAR,ATM,LIV
+Bruce Grobbelaar|ZIM|G|LIV
+Frank Lampard|ENG|MC|CHE,MCI
+John Terry|ENG|DC|CHE
+Petr Čech|CZE|G|CHE,ARS|cech
+Ashley Cole|ENG|DG|ARS,CHE,ROM
+Michael Essien|GHA|MC|OL,CHE,RMA,MIL
+Joe Cole|ENG|AG|CHE,LIV
+N'Golo Kanté|FRA|MDC|CHE|kante,ngolo
+Diego Costa|ESP|BU|ATM,CHE
+Gianfranco Zola|ITA|MOC|NAP,CHE
+Ruud Gullit|NED|MOC|MIL,CHE
+Gianluca Vialli|ITA|BU|JUV,CHE
+Hernán Crespo|ARG|BU|INT,CHE,MIL
+Andriy Shevchenko|UKR|BU|MIL,CHE|sheva
+Florent Malouda|FRA|AG|OL,CHE
+Oscar|BRA|MOC|CHE
+Willian|BRA|AD|CHE,ARS
+Branislav Ivanović|SRB|DD|CHE
+Ricardo Carvalho|POR|DC|CHE,RMA,ASM
+Olivier Giroud|FRA|BU|ARS,CHE,MIL
+Kai Havertz|GER|MOC|CHE,ARS
+Christian Pulisic|USA|AG|BVB,CHE,MIL
+Jorginho|ITA|MDC|NAP,CHE,ARS
+Enzo Fernández|ARG|MC|CHE
+Moisés Caicedo|ECU|MDC|CHE
+Cole Palmer|ENG|MOC|MCI,CHE
+Reece James|ENG|DD|CHE
+Nicolas Jackson|SEN|BU|CHE,BAY
+Levi Colwill|ENG|DC|CHE
+Marc Cucurella|ESP|DG|BAR,CHE
+Wesley Fofana|FRA|DC|CHE
+Pedro Rodríguez|ESP|AG|BAR,CHE,ROM|pedro
+Hakim Ziyech|MAR|AD|CHE
+Timo Werner|GER|BU|CHE,TOT
+Kalidou Koulibaly|SEN|DC|NAP,CHE
+Édouard Mendy|SEN|G|CHE
+Michael Ballack|GER|MC|BAY,CHE
+Salomon Kalou|CIV|AG|CHE,LOSC
+John Obi Mikel|NGA|MDC|CHE|mikel
+Damien Duff|IRL|AG|CHE
+Eiður Guðjohnsen|ISL|BU|CHE,BAR,ASM,TOT|gudjohnsen
+Jimmy Floyd Hasselbaink|NED|BU|ATM,CHE|hasselbaink
+Frank Leboeuf|FRA|DC|CHE,OM
+William Gallas|FRA|DC|OM,CHE,ARS,TOT
+Pedro Neto|POR|AG|CHE
+João Pedro|BRA|BU|CHE
+Estêvão|BRA|AD|CHE
+Dennis Bergkamp|NED|MOC|INT,ARS
+Patrick Vieira|FRA|MC|MIL,ARS,JUV,INT,MCI
+Robert Pirès|FRA|AG|OM,ARS
+Sol Campbell|ENG|DC|TOT,ARS
+Tony Adams|ENG|DC|ARS
+Ian Wright|ENG|BU|ARS
+David Seaman|ENG|G|ARS,MCI
+Jens Lehmann|GER|G|MIL,BVB,ARS
+Freddie Ljungberg|SWE|AG|ARS
+Lauren|CMR|DD|ARS
+Gilberto Silva|BRA|MDC|ARS
+Santi Cazorla|ESP|MC|ARS
+Laurent Koscielny|FRA|DC|ARS
+Per Mertesacker|GER|DC|ARS
+Aaron Ramsey|WAL|MC|ARS,JUV
+Theo Walcott|ENG|AD|ARS
+Jack Wilshere|ENG|MC|ARS
+Alexandre Lacazette|FRA|BU|OL,ARS
+Bukayo Saka|ENG|AD|ARS
+Declan Rice|ENG|MDC|ARS
+Gabriel Magalhães|BRA|DC|LOSC,ARS|gabriel
+Gabriel Martinelli|BRA|AG|ARS|martinelli
+Ben White|ENG|DD|ARS
+Leandro Trossard|BEL|AG|ARS
+Thomas Partey|GHA|MDC|ATM,ARS
+Granit Xhaka|SUI|MC|ARS
+David Raya|ESP|G|ARS
+Jurriën Timber|NED|DD|ARS
+Takehiro Tomiyasu|JPN|DD|ARS
+Riccardo Calafiori|ITA|DG|ROM,ARS
+Viktor Gyökeres|SWE|BU|ARS|gyokeres
+Martín Zubimendi|ESP|MDC|ARS
+Eberechi Eze|ENG|MOC|ARS
+Noni Madueke|ENG|AD|CHE,ARS
+Nicolas Pépé|CIV|AD|LOSC,ARS
+Lukas Podolski|GER|AG|BAY,ARS,INT
+Nwankwo Kanu|NGA|BU|INT,ARS|kanu
+Sylvain Wiltord|FRA|AG|ARS,OL
+Tomáš Rosický|CZE|MOC|BVB,ARS
+Alexander Hleb|BLR|MOC|ARS,BAR
+Andreï Arshavin|RUS|AG|ARS|arshavin
+Mathieu Flamini|FRA|MDC|OM,ARS,MIL
+Abou Diaby|FRA|MC|ARS
+Emmanuel Eboué|CIV|DD|ARS
+Kieran Tierney|SCO|DG|ARS
+Héctor Bellerín|ESP|DD|ARS
+Martin Keown|ENG|DC|ARS
+Lee Dixon|ENG|DD|ARS
+Franz Beckenbauer|GER|DC|BAY|kaiser
+Gerd Müller|GER|BU|BAY
+Karl-Heinz Rummenigge|GER|BU|BAY,INT
+Lothar Matthäus|GER|MC|BAY,INT
+Oliver Kahn|GER|G|BAY
+Manuel Neuer|GER|G|BAY
+Philipp Lahm|GER|DD|BAY
+Thomas Müller|GER|MOC|BAY
+Jérôme Boateng|GER|DC|MCI,BAY,OL
+Mats Hummels|GER|DC|BAY,BVB,ROM
+Joshua Kimmich|GER|DD/MDC|BAY
+Leon Goretzka|GER|MC|BAY
+Serge Gnabry|GER|AD|ARS,BAY
+Kingsley Coman|FRA|AG|PSG,JUV,BAY
+Alphonso Davies|CAN|DG|BAY
+Jamal Musiala|GER|MOC|BAY
+Harry Kane|ENG|BU|TOT,BAY
+Dayot Upamecano|FRA|DC|BAY
+Michael Olise|FRA|AD|BAY
+Benjamin Pavard|FRA|DD|BAY,INT,OM
+Corentin Tolisso|FRA|MC|OL,BAY
+Kim Min-jae|KOR|DC|NAP,BAY|min jae kim
+Bixente Lizarazu|FRA|DG|BAY,OM
+Willy Sagnol|FRA|DD|ASM,BAY
+Giovane Élber|BRA|BU|BAY,OL|elber
+Claudio Pizarro|PER|BU|BAY,CHE
+Roy Makaay|NED|BU|BAY
+Luca Toni|ITA|BU|BAY,ROM,JUV
+Miroslav Klose|GER|BU|BAY
+Zé Roberto|BRA|MC|RMA,BAY
+Lúcio|BRA|DC|BAY,INT,JUV
+Mark van Bommel|NED|MDC|BAR,BAY,MIL
+Javi Martínez|ESP|MDC|BAY
+Mario Mandžukić|CRO|BU|BAY,ATM,JUV,MIL|mandzukic
+Mario Götze|GER|MOC|BVB,BAY|gotze
+João Palhinha|POR|MDC|BAY
+Konrad Laimer|AUT|MC|BAY
+Hiroki Ito|JPN|DC|BAY
+Hasan Salihamidžić|BIH|AD|BAY,JUV
+Mehmet Scholl|GER|MOC|BAY
+Stefan Effenberg|GER|MC|BAY
+Samuel Kuffour|GHA|DC|BAY,ROM
+Daniel Van Buyten|BEL|DC|OM,MCI,BAY
+Yann Sommer|SUI|G|BAY,INT
+Eric Dier|ENG|DC|TOT,BAY,ASM
+Alessandro Del Piero|ITA|MOC|JUV|alex del piero
+Pavel Nedvěd|CZE|MC|JUV|nedved
+David Trezeguet|FRA|BU|ASM,JUV|trezegol
+Michel Platini|FRA|MOC|JUV
+Roberto Baggio|ITA|MOC|JUV,MIL,INT
+Giorgio Chiellini|ITA|DC|JUV
+Leonardo Bonucci|ITA|DC|INT,JUV,MIL
+Andrea Barzagli|ITA|DC|JUV
+Andrea Pirlo|ITA|MC|INT,MIL,JUV
+Claudio Marchisio|ITA|MC|JUV
+Paulo Dybala|ARG|MOC|JUV,ROM
+Federico Chiesa|ITA|AG|JUV,LIV
+Dušan Vlahović|SRB|BU|JUV|vlahovic
+Juan Cuadrado|COL|AD|CHE,JUV,INT
+Alex Sandro|BRA|DG|JUV
+Kenan Yıldız|TUR|AG|JUV|yildiz
+Gleison Bremer|BRA|DC|JUV|bremer
+Manuel Locatelli|ITA|MC|MIL,JUV
+Weston McKennie|USA|MC|JUV
+Teun Koopmeiners|NED|MC|JUV
+Khéphren Thuram|FRA|MC|JUV
+Francisco Conceição|POR|AD|JUV
+Jonathan David|CAN|BU|LOSC,JUV
+Filippo Inzaghi|ITA|BU|JUV,MIL|pippo
+Christian Vieri|ITA|BU|JUV,ATM,INT,MIL,ASM|bobo
+Dino Zoff|ITA|G|NAP,JUV
+Gaetano Scirea|ITA|DC|JUV
+Paolo Rossi|ITA|BU|JUV,MIL
+Antonio Conte|ITA|MC|JUV
+Mauro Camoranesi|ITA|AD|JUV
+Danilo|BRA|DD|RMA,MCI,JUV
+Moise Kean|ITA|BU|JUV,PSG
+Medhi Benatia|MAR|DC|ROM,BAY,JUV
+Kwadwo Asamoah|GHA|DG|JUV,INT
+Stephan Lichtsteiner|SUI|DD|JUV,ARS
+Arthur Melo|BRA|MC|BAR,JUV,LIV|arthur
+Douglas Costa|BRA|AG|BAY,JUV
+Rodrigo Bentancur|URU|MC|JUV,TOT
+Dejan Kulusevski|SWE|AD|JUV,TOT
+Paolo Maldini|ITA|DG|MIL
+Franco Baresi|ITA|DC|MIL
+Alessandro Nesta|ITA|DC|MIL
+Marco van Basten|NED|BU|MIL
+Frank Rijkaard|NED|MDC|MIL
+Gennaro Gattuso|ITA|MDC|MIL|rino
+Rui Costa|POR|MOC|MIL
+Dida|BRA|G|MIL
+Cafu|BRA|DD|ROM,MIL
+Alexandre Pato|BRA|BU|MIL,CHE|pato
+Zvonimir Boban|CRO|MOC|MIL
+Rafael Leão|POR|AG|LOSC,MIL|leao
+Théo Hernandez|FRA|DG|RMA,MIL
+Mike Maignan|FRA|G|LOSC,MIL
+Fikayo Tomori|ENG|DC|CHE,MIL
+Sandro Tonali|ITA|MC|MIL
+Ismaël Bennacer|ALG|MDC|ARS,MIL,OM
+Franck Kessié|CIV|MC|MIL,BAR
+Hakan Çalhanoğlu|TUR|MC|MIL,INT|calhanoglu
+Simon Kjær|DEN|DC|ROM,MIL|kjaer
+Alessandro Costacurta|ITA|DC|MIL|billy costacurta
+Youssouf Fofana|FRA|MDC|ASM,MIL
+Santiago Giménez|MEX|BU|MIL
+Álvaro Morata|ESP|BU|RMA,JUV,CHE,ATM,MIL
+Kevin-Prince Boateng|GHA|MOC|TOT,BVB,MIL,BAR
+Sulley Muntari|GHA|MC|INT,MIL
+Antonio Cassano|ITA|BU|ROM,RMA,MIL,INT
+Keisuke Honda|JPN|MOC|MIL
+Kakha Kaladze|GEO|DG|MIL
+Jon Dahl Tomasson|DEN|BU|MIL
+Manu Koné|FRA|MC|ROM|kone
+Francesco Totti|ITA|MOC|ROM
+Daniele De Rossi|ITA|MDC|ROM
+Lorenzo Pellegrini|ITA|MOC|ROM
+Gabriel Batistuta|ARG|BU|ROM,INT|batigol
+Javier Zanetti|ARG|DD|INT
+Lautaro Martínez|ARG|BU|INT|lautaro
+Marcus Thuram|FRA|BU|INT
+Nicolò Barella|ITA|MC|INT
+Diego Milito|ARG|BU|INT
+Diego Godín|URU|DC|ATM,INT
+Marek Hamšík|SVK|MC|NAP|hamsik
+Victor Osimhen|NGA|BU|LOSC,NAP
+Lorenzo Insigne|ITA|AG|NAP
+Dries Mertens|BEL|BU|NAP
+Marco Reus|GER|AG|BVB
+Juninho Pernambucano|BRA|MC|OL|juninho
+Sonny Anderson|BRA|BU|OM,ASM,BAR,OL
+Grégory Coupet|FRA|G|OL,ATM
+Hugo Lloris|FRA|G|OL,TOT
+Nabil Fekir|FRA|MOC|OL
+Sidney Govou|FRA|AD|OL
+Son Heung-min|KOR|AG|TOT|son
+Jürgen Klinsmann|GER|BU|INT,ASM,TOT,BAY
+Koke|ESP|MC|ATM
+Jan Oblak|SVN|G|ATM`;
+const NAT={FRA:['fr','France'],BRA:['br','Brésil'],ARG:['ar','Argentine'],ESP:['es','Espagne'],POR:['pt','Portugal'],NED:['nl','Pays-Bas'],ENG:['eng','Angleterre'],GER:['de','Allemagne'],ITA:['it','Italie'],BEL:['be','Belgique'],CRO:['hr','Croatie'],URU:['uy','Uruguay'],COL:['co','Colombie'],SEN:['sn','Sénégal'],CIV:['ci','Côte d\'Ivoire'],CMR:['cm','Cameroun'],EGY:['eg','Égypte'],MAR:['ma','Maroc'],ALG:['dz','Algérie'],NGA:['ng','Nigeria'],GHA:['gh','Ghana'],WAL:['wls','Pays de Galles'],SCO:['sct','Écosse'],IRL:['ie','Irlande'],NOR:['no','Norvège'],SWE:['se','Suède'],DEN:['dk','Danemark'],POL:['pl','Pologne'],AUT:['at','Autriche'],SUI:['ch','Suisse'],SRB:['rs','Serbie'],SVK:['sk','Slovaquie'],SVN:['si','Slovénie'],UKR:['ua','Ukraine'],RUS:['ru','Russie'],TUR:['tr','Turquie'],KOR:['kr','Corée du Sud'],JPN:['jp','Japon'],MEX:['mx','Mexique'],USA:['us','États-Unis'],CHI:['cl','Chili'],GAB:['ga','Gabon'],MLI:['ml','Mali'],GUI:['gn','Guinée'],TOG:['tg','Togo'],LBR:['lr','Liberia'],CRC:['cr','Costa Rica'],GEO:['ge','Géorgie'],BIH:['ba','Bosnie'],ECU:['ec','Équateur'],ARM:['am','Arménie'],CZE:['cz','Tchéquie'],BUL:['bg','Bulgarie'],FIN:['fi','Finlande'],HUN:['hu','Hongrie'],CAN:['ca','Canada'],PER:['pe','Pérou'],UZB:['uz','Ouzbékistan'],ZIM:['zw','Zimbabwe'],TRI:['tt','Trinité-et-Tobago'],ISL:['is','Islande'],BLR:['by','Biélorussie'],CAF:['cf','Centrafrique']};
+const CLUB={RMA:['Real Madrid','#f4f4f4','#1d2f6f'],BAR:['FC Barcelone','#a50044','#fff'],ATM:['Atlético Madrid','#cb3524','#fff'],PSG:['Paris SG','#1b2a55','#fff'],OM:['Marseille','#2faee0','#fff'],OL:['Lyon','#14387f','#fff'],ASM:['Monaco','#e30613','#fff'],LOSC:['Lille','#c8102e','#fff'],MU:['Manchester United','#da291c','#fff'],MCI:['Manchester City','#6cabdd','#0b2340'],LIV:['Liverpool','#c8102e','#fff'],CHE:['Chelsea','#034694','#fff'],ARS:['Arsenal','#ef0107','#fff'],TOT:['Tottenham','#132257','#fff'],BAY:['Bayern Munich','#dc052d','#fff'],BVB:['Dortmund','#fde100','#111'],JUV:['Juventus','#111','#fff'],MIL:['AC Milan','#fb090b','#111'],INT:['Inter Milan','#0068a8','#fff'],NAP:['Naples','#12a0d7','#fff'],ROM:['AS Roma','#8e1f2f','#f0bc42']};
+const POS={G:'Gardien',DD:'Latéral droit',DC:'Défenseur central',DG:'Latéral gauche',MDC:'Milieu défensif',MC:'Milieu central',MOC:'Milieu offensif',AD:'Ailier droit',AG:'Ailier gauche',BU:'Avant-centre'};
+const XY={BU:[50,12],AG:[18,19],AD:[82,19],MOC:[50,32],MC:[24,45],MDC:[76,45],DG:[15,69],DC:[50,71],DD:[85,69],G:[50,88]};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const flag=c=>{const i=NAT[c][0];if(i.length===3)return String.fromCodePoint(0x1F3F4,...[...('gb'+i)].map(x=>0xE0000+x.charCodeAt(0)),0xE007F);return String.fromCodePoint(...[...i.toUpperCase()].map(x=>127397+x.charCodeAt(0)))};
+let CI=0;
+const CREST={RMA:['round','ring'],BAR:['heater','halves'],ATM:['shield','stripes'],PSG:['round','band'],OM:['shield','sash'],OL:['heater','chevron'],ASM:['shield','halvesH'],LOSC:['heater','star'],MU:['shield','chevron'],MCI:['round','star'],LIV:['heater','band'],CHE:['round','ring'],ARS:['shield','band'],TOT:['heater','star'],BAY:['round','halves'],BVB:['shield','halves'],JUV:['heater','stripes'],MIL:['shield','stripes'],INT:['heater','sash'],NAP:['shield','star'],ROM:['heater','sash']};
+const SHAPE={shield:'M20 1L38 6v16c0 12-8 19-18 23C10 41 2 34 2 22V6z',heater:'M3 3h34v15c0 13-8 21-17 26C11 39 3 31 3 18z',round:'M20 5a18 18 0 1 1-.01 0z'};
+const PAT={stripes:'<rect x="9" width="5" height="46"/><rect x="18" width="5" height="46"/><rect x="27" width="5" height="46"/>',halves:'<rect x="20" width="20" height="46"/>',halvesH:'<rect y="23" width="40" height="23"/>',band:'<rect y="16" width="40" height="11"/>',sash:'<path d="M0 6L8 0L40 36V46H32z"/>',chevron:'<path d="M0 12L20 25L40 12V21L20 34L0 21z"/>',star:'<path d="M20 7l2.4 5 5.4.6-4 3.7 1.1 5.3L20 19l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',ring:'<circle cx="20" cy="23" r="13" fill="none" stroke-width="3" stroke="currentColor"/>'};
+const crest=(c,cls='cr')=>{const [,a,b]=CLUB[c];const [sh,pt]=CREST[c]||['shield','band'];const id='k'+(CI++);const ty=pt==='star'?36:pt==='band'?26:28;return `<svg class="${cls}" viewBox="0 0 40 46"><defs><clipPath id="${id}"><path d="${SHAPE[sh]}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="46" fill="${a}"/><g fill="${b}" style="color:${b}">${PAT[pt]}</g><rect width="40" height="22" fill="url(#${id}g)"/></g><path d="${SHAPE[sh]}" fill="none" stroke="${b}" stroke-width="2"/><text x="20" y="${ty}" text-anchor="middle" font-family="Teko,sans-serif" font-weight="600" font-size="${c.length>3?11:13}" fill="${b}" stroke="${a}" stroke-width="2.5" paint-order="stroke">${c}</text></svg>`};
+const shield=c=>crest(c);
+const NUM={G:1,DD:2,DG:3,DC:4,MDC:6,MC:8,MOC:10,AD:7,AG:11,BU:9};
+const avatar=(c,num)=>{const [,a,b]=CLUB[c];const id='a'+(CI++);return `<svg viewBox="0 0 60 62"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4ea0"/><stop offset="1" stop-color="#1d1648"/></linearGradient></defs><path d="M5 62c0-13 9-20 25-20s25 7 25 20z" fill="${a}"/><path d="M5 62c0-13 9-20 25-20 3 0 5 .2 7 .6L18 62z" fill="#fff" opacity=".15"/><path d="M5 62c0-13 9-20 25-20s25 7 25 20" fill="none" stroke="rgba(0,0,0,.35)"/><path d="M23 42.5l7 7 7-7" fill="none" stroke="${b}" stroke-width="2.5"/><text x="30" y="61" text-anchor="middle" font-family="Teko,sans-serif" font-weight="600" font-size="12" fill="${b}">${num}</text><rect x="25" y="33" width="10" height="10" rx="3" fill="url(#${id})"/><ellipse cx="30" cy="23" rx="11" ry="13" fill="url(#${id})"/><path d="M19 21c0-10 5-14 11-14s11 4 11 13c-3-4-7-6-11-6s-8 2-11 7z" fill="#100a2e"/></svg>`};
+const P=RAW.trim().split('\n').map((l,id)=>{const [n,nat,pos,cl,al]=l.split('|');const w=norm(n).split(' ');const keys=new Set([norm(n),w[w.length-1]]);if(w.length>2)keys.add(w.slice(1).join(' '));if(al)al.split(',').forEach(a=>keys.add(norm(a)));return{id,n,nat,pos:pos.split('/'),clubs:cl.split(','),keys:[...keys]}});
+const lastN=p=>{const w=p.n.split(' ');return w.length>1?w.slice(1).join(' '):p.n};
+const shortN=p=>{const w=p.n.split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):p.n};
+const row0=(isNew,lead,title,sub,pos,end)=>`<div class="lr ${isNew?'new':''}">${lead}<div><b>${title}</b><span>${sub}</span></div><span class="ps">${pos}</span><span class="end ${end.startsWith('<svg')?'':'fl'}">${end}</span></div>`;
+const futCard=(p,club,isNew,foot,pos)=>{pos=pos||p.pos[0];return `<div class="fut ${p.clubs.length>=4?'ic':''} ${isNew?'new':''}"><div class="hd"><span class="no">${NUM[pos]}<small>${pos}</small></span><span class="fl">${flag(p.nat)}</span></div><div class="av">${avatar(club,NUM[pos])}</div><b>${lastN(p)}</b><div class="ft">${crest(club,'')}<span>${foot}</span></div></div>`};
+const inClub=c=>P.filter(p=>p.clubs.includes(c));
+const clubsPlay=Object.keys(CLUB).filter(c=>inClub(c).length>=18);
+const natsPlay=Object.keys(NAT).filter(n=>new Set(P.filter(p=>p.nat===n).flatMap(p=>p.clubs)).size>=8);
+const $=id=>document.getElementById(id);
+$('base-note').textContent=`Prototype : ${P.length} joueurs de ${Object.keys(CLUB).length} grands clubs européens. Un joueur absent de la base est refusé sans carton.`;
+$('art-club').innerHTML=[['BAR',6,-10],['MU',34,0],['JUV',62,10]].map(([c,x,r])=>crest(c).replace('class="cr"',`class="cr" style="left:${x}px;transform:rotate(${r}deg)"`)).join('');
+$('art-nat').innerHTML=[['BRA','Neymar'],['FRA','Mbappé'],['ARG','Messi']].map(([c,n],i)=>`<div class="mr" style="top:${14+i*30}px"><em>${flag(c)}</em>${n}${crest('PSG','')}</div>`).join('');
+
+const lev=(a,b)=>{const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const find=q=>{const n=norm(q);if(!n)return[];let r=P.filter(p=>p.keys.includes(n));if(r.length)return r;const tol=n.length>=8?2:n.length>=5?1:0;if(!tol)return[];let best=9,out=[];for(const p of P){const d=Math.min(...p.keys.map(k=>Math.abs(k.length-n.length)>tol?9:lev(n,k)));if(d<=tol){if(d<best){best=d;out=[p]}else if(d===best)out.push(p)}}return out};
+
+const store={get(k){try{return +localStorage.getItem('tdm-'+k)||0}catch(e){return 0}},set(k,v){try{localStorage.setItem('tdm-'+k,v)}catch(e){}},all(){try{return Object.keys(localStorage).filter(k=>k.startsWith('tdm-')).reduce((s,k)=>s+(+localStorage.getItem(k)||0),0)}catch(e){return 0}}};
+const modeBest=m=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('tdm-'+m+'-')).reduce((s,k)=>Math.max(s,+localStorage.getItem(k)||0),0)}catch(e){return 0}};
+function refreshHome(){renderDaily();$('troph').textContent=store.all();['nat','club','pos','merc'].forEach(m=>{const b=modeBest(m);$('r-'+m).textContent=b?'Record '+b:''})}
+const show=id=>{['home','game','end'].forEach(s=>$(s).hidden=s!==id);if(id==='home')refreshHome();try{window.scrollTo(0,0)}catch(e){}};
+const pickRand=a=>a[Math.floor(Math.random()*a.length)];
+
+let G=null,tick=null,sheetMode=null,sheetSel='',sheetForm='4-3-3';
+POS.MG='Milieu gauche';POS.MD='Milieu droit';NUM.MG=11;NUM.MD=7;
+const FORM={
+ '4-3-3':[['G',50,89],['DG',14,69],['DC',37,73],['DC',63,73],['DD',86,69],['MC',24,47],['MDC',50,56],['MC',76,47],['AG',17,20],['BU',50,12],['AD',83,20]],
+ '4-4-2':[['G',50,89],['DG',14,69],['DC',37,73],['DC',63,73],['DD',86,69],['MG',13,43],['MC',37,50],['MC',63,50],['MD',87,43],['BU',35,15],['BU',65,15]],
+ '3-5-2':[['G',50,89],['DC',22,71],['DC',50,75],['DC',78,71],['MG',11,45],['MC',33,53],['MOC',50,37],['MC',67,53],['MD',89,45],['BU',35,14],['BU',65,14]]};
+const ACC={G:['G'],DG:['DG'],DD:['DD'],DC:['DC'],MDC:['MDC','MC'],MC:['MC','MDC','MOC'],MOC:['MOC','MC'],AG:['AG','AD'],AD:['AD','AG'],BU:['BU'],MG:['AG','DG','MC'],MD:['AD','DD','MC']};
+const fits=(p,r)=>p.pos.some(x=>ACC[r].includes(x));
+const PAIRS=(()=>{const ks=Object.keys(CLUB),out=[];for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const n=P.filter(p=>p.clubs.includes(ks[i])&&p.clubs.includes(ks[j])).length;if(n>=4)out.push([ks[i]+'|'+ks[j],n])}return out.sort((a,b)=>b[1]-a[1]).slice(0,18).map(x=>x[0])})();
+const both=t=>{const [a,b]=t.split('|');return P.filter(p=>p.clubs.includes(a)&&p.clubs.includes(b))};
+const mm=m=>String(m).padStart(2,'0')+"'";
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+const dayNum=()=>Math.round((new Date(today()+'T12:00')-new Date('2026-11-25T12:00'))/864e5)+1;
+const dailyClub=()=>{let h=2166136261;for(const c of 'tdm'+today()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return clubsPlay[(h>>>0)%clubsPlay.length]};
+const ls={get(k){try{return localStorage.getItem('tdmd-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('tdmd-'+k,v)}catch(e){}}};
+const streakNow=()=>{const l=ls.get('last');const n=+ls.get('streak')||0;return l===today()||l===yesterday()?n:0};
+function renderDaily(){
+  const c=dailyClub(),el=$('daily'),done=ls.get('res-'+today());
+  el.style.setProperty('--c1',CLUB[c][1]);el.style.setProperty('--c2',CLUB[c][2]);
+  const st=streakNow();
+  el.innerHTML=`<div class="dh"><span>Défi du jour · n°${dayNum()}</span><span class="streak ${st?'':'off'}">🔥 ${st}</span></div><div class="db">${crest(c,'')}<div><b></b><span>Une nationalité par joueur · 2 cartons max</span></div></div>`+(done!==null?`<p class="done">Fait : ${done} nationalités. Reviens demain pour garder ta série.</p><button class="big alt" id="d-go">S'entraîner sur ce club</button>`:`<button class="big" id="d-go">Jouer le défi</button>`);
+  el.querySelector('b').textContent=CLUB[c][0];
+  $('d-go').onclick=()=>start('nat',c,done===null);
+}
+const pairLab=t=>t.split('|').map(c=>CLUB[c][0]).join(' ⇄ ');
+function openSheet(m){
+  sheetMode=m;sheetSel='';
+  $('sh-t').textContent=m==='club'?'Choisis ton pays':m==='merc'?'Choisis le transfert':'Choisis ton club';
+  $('forms').hidden=m!=='pos';
+  $('forms').innerHTML=Object.keys(FORM).map(f=>`<button class="fm" data-f="${f}" aria-pressed="${f===sheetForm}">${f}</button>`).join('');
+  const list=m==='club'?natsPlay:m==='merc'?PAIRS:clubsPlay;
+  const opt=(v,inner,lab)=>`<button class="opt" data-v="${v}" aria-pressed="${v===''}">${inner}<span>${lab}</span></button>`;
+  $('opts').className='opts'+(m==='merc'?' wide':'');
+  $('opts').innerHTML=opt('','<span class="fl">🎲</span>','Au hasard')+list.map(k=>m==='club'?opt(k,`<span class="fl">${flag(k)}</span>`,NAT[k][1]):m==='merc'?opt(k,`<span class="duo">${crest(k.split('|')[0],'')}<em>⇄</em>${crest(k.split('|')[1],'')}</span>`,pairLab(k)):opt(k,crest(k,''),CLUB[k][0])).join('');
+  $('sheet').hidden=false;
+}
+$('forms').addEventListener('click',e=>{const b=e.target.closest('.fm');if(!b)return;sheetForm=b.dataset.f;$('forms').querySelectorAll('.fm').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sheetSel=b.dataset.v;$('opts').querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+$('kickoff').onclick=()=>{$('sheet').hidden=true;start(sheetMode,sheetSel,false,sheetForm)};
+document.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.mode)));
+
+function start(mode,target,daily,form){
+  const t=target||(mode==='club'?pickRand(natsPlay):mode==='merc'?pickRand(PAIRS):pickRand(clubsPlay));
+  G={mode,t,daily:!!daily,form:form||'4-3-3',found:[],used:new Set(),taken:new Set(),cards:0,over:false,t0:Date.now()};drawLives();
+  if(mode==='pos'){const pool=inClub(t);G.slots=FORM[G.form].map(([r,x,y],i)=>({i,r,x,y,ok:pool.some(p=>fits(p,r))}));G.max=G.slots.filter(s=>s.ok).length}
+  const who=$('who');who.style.background='';
+  if(mode==='club'){who.style.setProperty('--c1','#1d3b8f');who.style.setProperty('--c2','#fff');who.innerHTML=`<span class="fl">${flag(t)}</span><b></b>`;who.querySelector('b').textContent=NAT[t][1]}
+  else if(mode==='merc'){const [a,b]=t.split('|');who.style.setProperty('--c2','#fff');who.style.background=`linear-gradient(90deg,${CLUB[a][1]},#160b45 50%,${CLUB[b][1]})`;who.innerHTML=crest(a,'')+'<b></b>'+crest(b,'');who.querySelector('b').textContent='⇄'}
+  else{who.style.setProperty('--c1',CLUB[t][1]);who.style.setProperty('--c2',CLUB[t][2]);who.innerHTML=crest(t,'')+'<b></b>';who.querySelector('b').textContent=CLUB[t][0]}
+  $('rule').textContent=mode==='nat'?'Une nationalité par joueur':mode==='club'?'Un club différent par joueur':mode==='merc'?'Passés par '+pairLab(t):'Formation '+G.form+' · un joueur par poste';
+  $('q').placeholder=mode==='club'?'Un joueur ('+NAT[t][1]+')…':mode==='merc'?'Un joueur passé par les deux…':'Un joueur passé par '+CLUB[t][0]+'…';
+  say('','');closePick();closeVar();render();show('game');$('q').value='';$('q').focus();
+  clearInterval(tick);tick=setInterval(clock,200);clock();
+}
+const elapsed=()=>Math.min(90,Math.floor((Date.now()-G.t0)/1000));
+const drawLives=()=>{$('cards').innerHTML=[0,1].map(i=>`<i class="${G.cards>=2?'r':i<G.cards?'y':''}"></i>`).join('')};
+function clock(){if(!G)return;const m=elapsed();$('clock').textContent=m+"'";$('clock').classList.toggle('late',m>=80);$('prog').style.width=(m/90*100)+'%';if(m>=90){closeVar();finish()}}
+function say(t,cls){const m=$('msg');m.textContent=t;m.className='msg '+cls}
+function fx(kind){const f=$('fx');f.innerHTML=kind==='goal'?'<div class="goal">But !</div>':kind==='red'?'<div class="rc"></div>':'<div class="yc"></div>';clearTimeout(fx.t);fx.t=setTimeout(()=>f.innerHTML='',950)}
+function penal(t){if(G.over)return;G.cards++;drawLives();if(G.cards>=2){G.over=true;G.red=true;closeVar();say('Carton rouge : '+t,'ko');fx('red');clearInterval(tick);setTimeout(finish,1000);return}say('Carton jaune : '+t+'. Encore un et c\'est le rouge','ko');fx('yc');const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');clock()}
+
+const row=(f,isNew,lead,title,sub,end)=>`<div class="lr ${isNew?'new':''}"><span class="mn">${mm(f.min)}</span>${lead}<div><b>${title}</b><span>${sub}</span></div><span class="ps">${f.p.pos[0]}</span><span class="end ${end.startsWith('<svg')?'':'fl'}">${end}</span></div>`;
+function render(){
+  $('pts').textContent=G.found.length;
+  const st=$('stage'),fresh=G.found.length-1;
+  if(G.mode==='pos'){
+    st.innerHTML='<div class="pitch"><div class="box t"></div><div class="box b"></div>'+G.slots.map(s=>{const i=G.found.findIndex(x=>x.slot===s.i),f=G.found[i];return `<div class="slot" style="left:${s.x}%;top:${s.y}%">${f?`<div class="tok" style="--c1:${CLUB[G.t][1]};--c2:${CLUB[G.t][2]}">${flag(f.p.nat)}<i>${NUM[s.r]}</i></div><small>${lastN(f.p)}</small>`:`<div class="e ${s.ok?'':'off'}">${s.r}</div><small>${s.ok?POS[s.r]:'—'}</small>`}</div>`}).join('')+'</div>';
+    return;
+  }
+  if(!G.found.length){st.innerHTML=`<div class="empty">Chaque bonne réponse s'ajoute à ta feuille de match, avec la minute du but.</div>`;return}
+  st.innerHTML='<div class="lst">'+G.found.map((f,i)=>({f,i})).reverse().map(({f,i})=>{const nw=i===fresh;
+    if(G.mode==='nat')return row(f,nw,`<span class="fl">${flag(f.p.nat)}</span>`,shortN(f.p),NAT[f.p.nat][1],crest(G.t,''));
+    if(G.mode==='club')return row(f,nw,`<span class="cb">${crest(f.slot,'')}</span>`,CLUB[f.slot][0],f.p.n,flag(f.p.nat));
+    return row(f,nw,`<span class="fl">${flag(f.p.nat)}</span>`,shortN(f.p),NAT[f.p.nat][1],'⇄');}).join('')+'</div>';
+}
+
+function accept(p,slot){if(G.over)return;
+  G.found.push({p,slot,min:Math.max(1,elapsed())});G.used.add(p.id);G.taken.add(slot);
+  const lab=G.mode==='nat'?NAT[slot][1]:G.mode==='club'?CLUB[slot][0]:G.mode==='merc'?NAT[p.nat][1]:POS[G.slots[slot].r];
+  say(mm(Math.max(1,elapsed()))+' But de '+p.n+' · '+lab,'ok');fx('goal');closePick();render();
+  if(G.mode==='pos'&&G.found.length===G.max)setTimeout(finish,700);
+  if(G.mode==='merc'&&G.found.length===both(G.t).length)setTimeout(finish,700);
+}
+function closePick(){$('pick').hidden=true;$('pick').replaceChildren()}
+function openPick(label,items){
+  say('','');const box=$('pick');box.replaceChildren();const p=document.createElement('p');p.textContent=label;box.append(p);
+  items.forEach(([txt,fn])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.onclick=()=>{fn();$('q').focus()};box.append(b)});
+  box.hidden=false;
+}
+let varSel=null;
+function closeVar(){$('var').hidden=true;varSel=null}
+function openVar(q,list){
+  say('','');$('v-txt').textContent=`Plusieurs joueurs correspondent à « ${q.trim()} ».`;
+  const box=$('v-opts');box.replaceChildren();varSel=null;$('v-ok').disabled=true;
+  list.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='vo';b.setAttribute('aria-pressed','false');const f=document.createElement('span');f.className='fl';f.textContent=flag(p.nat);const t=document.createElement('span');const n=document.createElement('b');n.textContent=p.n;const s=document.createElement('small');s.textContent=NAT[p.nat][1]+' · '+p.pos[0];t.append(n,s);b.append(f,t);b.onclick=()=>{varSel=p;box.querySelectorAll('.vo').forEach(o=>o.setAttribute('aria-pressed',o===b));$('v-ok').disabled=false};box.append(b)});
+  $('var').hidden=false;
+}
+$('v-ok').onclick=()=>{const p=varSel;closeVar();if(p&&G&&!G.over)play(p);$('q').focus()};
+$('v-x').onclick=()=>{closeVar();$('q').focus()};
+function play(p){
+  if(G.used.has(p.id))return penal(p.n+' est déjà sur la feuille');
+  if(G.mode==='nat'){if(G.taken.has(p.nat))return penal(NAT[p.nat][1]+' déjà prise');return accept(p,p.nat)}
+  if(G.mode==='merc')return accept(p,p.id);
+  if(G.mode==='club'){const free=p.clubs.filter(c=>!G.taken.has(c));if(!free.length)return penal('tous les clubs de '+p.n+' sont pris');if(free.length===1)return accept(p,free[0]);return openPick('Pour quel club compte '+p.n+' ?',free.map(c=>[CLUB[c][0],()=>accept(p,c)]))}
+  const free=G.slots.filter(s=>!G.taken.has(s.i)&&fits(p,s.r));
+  if(!free.length)return penal('aucun poste libre pour '+p.n);
+  const roles=[...new Set(free.map(s=>s.r))];
+  if(roles.length===1)return accept(p,free[0].i);
+  openPick('À quel poste places-tu '+p.n+' ?',roles.map(r=>[POS[r],()=>accept(p,free.find(s=>s.r===r).i)]));
+}
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();if(!G||G.over)return;
+  const q=$('q').value;$('q').value='';closePick();
+  const all=find(q);
+  if(!all.length){const n=norm(q);const isClub=Object.entries(CLUB).some(([c,v])=>norm(c)===n||norm(v[0])===n||norm(v[0]).includes(n)&&n.length>3);const isNat=Object.values(NAT).some(v=>norm(v[1])===n);say(isClub||isNat?'Tape le nom d\'un joueur, pas d\'un '+(isClub?'club':'pays')+'. Pas de carton.':'« '+q.trim()+' » n\'est pas dans la base (pas de carton)','ko');return}
+  let ok;
+  if(G.mode==='club')ok=all.filter(p=>p.nat===G.t);
+  else if(G.mode==='merc'){const [a,b]=G.t.split('|');ok=all.filter(p=>p.clubs.includes(a)&&p.clubs.includes(b))}
+  else ok=all.filter(p=>p.clubs.includes(G.t));
+  if(!ok.length){const p=all[0];return penal(G.mode==='club'?p.n+' joue pour : '+NAT[p.nat][1]+', pas '+NAT[G.t][1]:G.mode==='merc'?p.n+' n\'est pas passé par les deux clubs':p.n+' n\'a jamais joué à '+CLUB[G.t][0])}
+  if(ok.length===1)return play(ok[0]);
+  openVar(q,ok);
+});
+
+const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${on?'#ffd36b':'rgba(255,255,255,.15)'}" stroke="${on?'#b07b1f':'none'}" stroke-width="1"/></svg>`;
+const MODE={nat:['Classique','nationalités'],club:['Tour des clubs','clubs'],pos:['Compose le onze','postes'],merc:['Mercato','joueurs']};
+function finish(){
+  clearInterval(tick);if(!G||!$('end').hidden)return;closeVar();
+  const k=G.mode+'-'+G.t+(G.mode==='pos'?'-'+G.form:''),sc=G.found.length,old=store.get(k);if(sc>old)store.set(k,sc);
+  if(G.daily&&ls.get('res-'+today())===null){ls.set('res-'+today(),sc);const l=ls.get('last');ls.set('streak',l===yesterday()?(+ls.get('streak')||0)+1:1);ls.set('last',today())}
+  let miss=[],max;
+  if(G.mode==='nat'){const m={};inClub(G.t).forEach(p=>{(m[p.nat]=m[p.nat]||[]).push(p.n)});max=Object.keys(m).length;miss=Object.entries(m).filter(([n])=>!G.taken.has(n)).map(([n,ps])=>[flag(n)+' '+NAT[n][1],ps[0]])}
+  else if(G.mode==='club'){const m={};P.filter(p=>p.nat===G.t).forEach(p=>p.clubs.forEach(c=>{(m[c]=m[c]||[]).push(p.n)}));max=Object.keys(m).length;miss=Object.entries(m).filter(([c])=>!G.taken.has(c)).map(([c,ps])=>[CLUB[c][0],ps[0]])}
+  else if(G.mode==='merc'){const l=both(G.t);max=l.length;miss=l.filter(p=>!G.used.has(p.id)).map(p=>[flag(p.nat)+' '+p.n,p.pos[0]])}
+  else{max=G.max;const sug=new Set(G.used);G.slots.filter(s=>s.ok&&!G.taken.has(s.i)).forEach(s=>{const p=inClub(G.t).find(p=>fits(p,s.r)&&!sug.has(p.id));if(p){sug.add(p.id);miss.push([POS[s.r],p.n])}})}
+  const r=sc/max,n=r>=.6?3:r>=.35?2:sc>0?1:0;
+  const tgt=G.mode==='club'?NAT[G.t][1]:G.mode==='merc'?pairLab(G.t):CLUB[G.t][0];
+  const [mname,unit]=MODE[G.mode];
+  const showSc=(G.mode==='pos'||G.mode==='merc')?sc+'/'+max:sc;
+  $('stars').innerHTML=[0,1,2].map(i=>star(i<n)).join('');
+  $('e-ctx').textContent=tgt+' · '+unit+(G.mode==='pos'?' · '+G.form:'');
+  $('e-g').textContent=showSc;$('e-gl').textContent=G.mode==='pos'?'Postes':'Buts';
+  $('e-y').textContent=G.cards;$('e-r').textContent=Math.max(old,sc);
+  $('e-best').textContent=sc>old&&old>0?'Nouveau record, tu bats ton ancien score de '+old+' !':sc>old?'Premier record enregistré.':'';
+  const ul=$('e-miss');ul.replaceChildren();
+  miss.slice(0,10).forEach(([a,b])=>{const li=document.createElement('li');const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.textContent=b;li.append(x,y);ul.append(li)});
+  if(miss.length>10){const li=document.createElement('li');li.textContent='+ '+(miss.length-10)+' autres';ul.append(li)}
+  $('bench').hidden=!miss.length;
+  document.querySelector('.whistle').textContent=G.red?'Carton rouge !':'Coup de sifflet final';
+  const em=G.mode==='nat'?G.found.map(f=>flag(f.p.nat)).join(''):G.mode==='pos'?'🟡'.repeat(sc)+'⚪'.repeat(Math.max(0,max-sc)):'⚽'.repeat(sc);
+  const goals=G.found.map(f=>mm(f.min)).join(' ');
+  const cardsTxt=G.cards?(G.red?'🟨🟥':'🟨'):'';
+  const st=G.daily?streakNow():0;
+  const head=G.daily?'Défi n°'+dayNum():mname+(G.mode==='pos'?' '+G.form:'');
+  const sv=$('story');sv.innerHTML=`<div><div class="lg">Tour du <span>Monde</span></div><div class="tg"></div></div><div class="num">${showSc}<small>${unit}</small></div><div class="flags">${em}</div><div class="ft"><span>${'⭐'.repeat(n)||'—'}</span><span>${cardsTxt}</span><span>${st?'🔥 '+st:''}</span></div>`;
+  sv.querySelector('.tg').textContent=head+' · '+tgt;
+  G.shareTxt=['Tour du Monde ⚽ '+head,tgt+' : '+showSc+' '+unit+' '+'⭐'.repeat(n),em,goals?'Buts : '+goals:'',cardsTxt,st?'🔥 Série : '+st+' jour'+(st>1?'s':''):''].filter(Boolean).join('\n');
+  $('copied').textContent='';$('fb').hidden=true;
+  show('end');
+}
+$('stop').onclick=finish;
+$('share').onclick=()=>{const t=G&&G.shareTxt;if(!t)return;const fb=()=>{const a=$('fb');a.value=t;a.hidden=false;a.select();$('copied').textContent='Sélectionne le texte et copie-le.'};try{navigator.clipboard.writeText(t).then(()=>{$('copied').textContent='Copié ! Colle-le dans WhatsApp, TikTok ou Insta.'},fb)}catch(e){fb()}};
+$('quit').onclick=()=>{clearInterval(tick);closeVar();G=null;show('home')};
+$('again').onclick=()=>start(G.mode,G.t,false,G.form);
+$('menu').onclick=()=>{G=null;show('home')};
+$('art-merc').innerHTML=crest('RMA','').replace('<svg','<svg style="left:2px;transform:rotate(-8deg)" class="cr"')+'<span class="arr">⇄</span>'+crest('PSG','').replace('<svg','<svg style="left:62px;transform:rotate(8deg)" class="cr"');
+{const sp=$('splash');let seen=false;try{seen=sessionStorage.getItem('tdm-splash')==='1'}catch(e){}if(seen)sp.remove();else{const go=()=>{try{sessionStorage.setItem('tdm-splash','1')}catch(e){}sp.classList.add('out');setTimeout(()=>sp.remove(),450)};sp.addEventListener('click',go)}}
+refreshHome();
+}
+
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
