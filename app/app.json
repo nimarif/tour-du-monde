@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tour du Monde",
     "slug": "tour-du-monde",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./icon.png",
     "backgroundColor": "#07041a",
